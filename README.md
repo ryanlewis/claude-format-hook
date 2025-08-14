@@ -18,7 +18,20 @@ Automatically formats source code files when Claude Code edits them.
 
 ## Installation
 
-### 1. Install Required Formatters
+### 1. Get the Format Hook
+
+Clone this repository or download the shell script:
+
+```bash
+# Option A: Clone the repository
+git clone https://github.com/YOUR_USERNAME/claude-format-hook.git ~/claude-format-hook
+
+# Option B: Just download the script
+curl -o ~/format-code.sh https://raw.githubusercontent.com/YOUR_USERNAME/claude-format-hook/main/format-code.sh
+chmod +x ~/format-code.sh
+```
+
+### 2. Install Required Formatters
 
 Install the formatters for the languages you use:
 
@@ -47,7 +60,7 @@ brew install ktlint
 # Then create alias: alias ktfmt='java -jar /path/to/ktfmt.jar'
 ```
 
-### 2. Activate the Hook
+### 3. Activate the Hook
 
 Copy the settings file to Claude's configuration directory:
 
@@ -55,13 +68,32 @@ Copy the settings file to Claude's configuration directory:
 # Create Claude config directory if it doesn't exist
 mkdir -p ~/.claude
 
-# Copy the settings file
-cp settings.json ~/.claude/settings.json
+# Option A: If you cloned the repository
+cp ~/claude-format-hook/settings.json ~/.claude/settings.json
+
+# Option B: If you only downloaded the script, create the settings file
+cat > ~/.claude/settings.json << 'EOF'
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/format-code.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
+EOF
 ```
 
 **Note:** If you already have a `~/.claude/settings.json` file, you'll need to merge the hooks configuration into your existing file.
 
-### 3. Verify Installation
+### 4. Verify Installation
 
 The hook is now active! To test it:
 
@@ -88,8 +120,8 @@ The hook is now active! To test it:
 
 ### Hook not triggering?
 - Check that `~/.claude/settings.json` exists and contains the hook configuration
-- Ensure the script is executable: `chmod +x format-code.sh`
-- Verify the path in settings.json matches the actual script location
+- Ensure the script is executable: `chmod +x ~/format-code.sh` (or wherever you saved it)
+- Verify the path in settings.json matches where you saved the script
 
 ### Formatting not working?
 - Check if the formatter is installed: `which biome` (or other formatter)

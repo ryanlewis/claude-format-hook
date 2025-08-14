@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/Users/ryanlewis/dev/tools/ccformatter/format-code.sh"
+            "command": "~/format-code.sh"
           }
         ]
       }
